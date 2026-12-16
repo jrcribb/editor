@@ -23,6 +23,7 @@ Todas las dependencias están incluidas en `index.html`, que puedes abrir direct
 - **Recargar desde el disco** para incorporar los cambios realizados con otro editor
   cuando el archivo se abrió con acceso al original.
 - **Descargar una copia** del documento y recibir avisos cuando haya cambios pendientes.
+- **Nube** guarda un archivo cifrado y permite copiar su código desde la lista de archivos.
 - **Pegar Markdown** con ⌘V o Ctrl+V, fuera del área de edición,
   para abrirlo como un archivo nuevo.
 - **Varios archivos abiertos** en una barra lateral que permite cambiar entre ellos y
@@ -30,6 +31,7 @@ Todas las dependencias están incluidas en `index.html`, que puedes abrir direct
 - **Ordenar y agrupar archivos** por nombre o actualización, en ambos sentidos.
   Al agrupar por extensión, el tipo aparece en el encabezado del grupo. El subtítulo
   muestra la primera línea que contiene letras o números, sin signos en los extremos.
+  Pulsa el encabezado del grupo para plegarlo o desplegarlo.
 - **Recuperar la sesión web** al volver a abrir Editor en el mismo navegador. La lista
   de archivos, la pestaña activa y los borradores se conservan en el almacenamiento local del sitio.
 - **Nuevo archivo** para empezar un documento desde cero.
@@ -133,6 +135,34 @@ JavaScript en el navegador necesita autorización para escribir en el disco.
 
 Una barra amarilla avisa cuando hay cambios pendientes. El navegador también
 muestra una advertencia si intentas cerrar la pestaña con modificaciones sin guardar.
+
+## Guardar y abrir desde la nube
+
+Pulsa **Guardar en la nube**. Marca **Tiene caducidad** para elegir un plazo o
+deja la casilla desmarcada para guardar sin vencimiento. Usa el alias y la
+frase clave del cifrado local. El contenido utiliza la
+misma cabecera `editor-<alias>` que un archivo cifrado guardado en disco. El
+nombre también se cifra. Al actualizar, Editor lee el archivo remoto y usa su
+versión para proteger el guardado frente a cambios simultáneos.
+
+Copia el código que aparece al guardar o usa el icono de nube en la lista de
+archivos. En el otro dispositivo, abre **Abrir desde la nube** en Editor, pega el
+código `editor-…` e introduce la misma frase clave. Editor reconstruye la dirección.
+
+Al actualizar puedes conservar o cambiar la caducidad. Para retirar un archivo
+de la nube, abre su código desde el icono en la lista y pulsa **Dejar de
+compartir**. El editor guarda el archivo cifrado en el destino que elijas y
+después elimina la copia de la nube.
+
+**Sincronizar archivo compartido** envía tus cambios si el archivo de la nube
+sigue igual o trae los cambios remotos si solo cambió la nube. Si hubo cambios
+en ambos lados, Editor pregunta qué versión usar. También puedes elegir
+**Reemplazar con el archivo de la nube**.
+
+Mientras Editor está abierto y tiene conexión, envía los cambios locales en
+archivos compartidos con la clave disponible. Elige un intervalo de 1, 5 o 15
+minutos en **Configuración**. Si hay un conflicto, resuélvelo desde el diálogo de
+sincronización.
 
 ## Recargar desde el disco
 
