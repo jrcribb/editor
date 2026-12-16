@@ -1436,7 +1436,25 @@ begin:"(-and|-as|-band|-bnot|-bor|-bxor|-casesensitive|-ccontains|-ceq|-cge|-cgt
   #replaceRow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;flex-basis:100%}
   #findStatus{font-size:12px;color:var(--muted)}
   #findRegex[aria-pressed="true"]{background:var(--active);color:var(--accent)}
-  ::highlight(document-current){color:var(--bg);background:var(--accent)}
+  ::highlight(document-current){color:var(--bg);background:var(--fg)}
+  .find-hit,.special-char{color:var(--bg);background:var(--fg)}
+  .special-char.strong{background:var(--accent);outline:1px solid var(--fg);font-weight:inherit}
+  .line-marker.search-marker,.find-line{background:var(--accent)}
+  .find-line{width:5px;height:9px;border-radius:var(--ui-radius)}
+  #sourceDecorations,#foldedSource{position:absolute;overflow:hidden;box-sizing:border-box;margin:0;
+    white-space:pre-wrap;overflow-wrap:break-word;tab-size:2}
+  #sourceDecorations{pointer-events:none;color:transparent;z-index:1}
+  .dynamic-comment{position:absolute;color:var(--muted);white-space:pre;padding-inline-start:1ch;max-width:100%;overflow:hidden}
+  #body:has(#foldedSource:not([hidden])) #editor{visibility:hidden}
+  #foldedSource{overflow:auto;background:var(--bg);color:var(--fg);z-index:2}
+  .folded-row{position:relative;min-height:1lh}
+  .folded-row .dynamic-comment{position:static;white-space:pre-wrap}
+  .fold-line{background:var(--sidebar);color:var(--fg);border:1px solid var(--border);border-radius:var(--ui-radius);
+    padding:0;width:1.5em;font:inherit;line-height:1.2;cursor:pointer;pointer-events:auto}
+  #sourceNumbers .fold-line,.folded-row .fold-line{position:absolute;transform:translateY(-50%)}
+  .folded-row .fold-line{left:-4ch;top:.5lh}
+  .folded-number{position:absolute;right:calc(100% + 5ch);color:var(--muted)}
+  #cloudProgress{color:var(--muted);font-size:12px}
   #pinLineBtn[aria-pressed="true"]{background:var(--active);color:var(--accent)}
   .source-measure{position:fixed;left:-10000px;top:0;visibility:hidden;box-sizing:border-box}
   #warnBar{display:none!important}
@@ -1473,9 +1491,9 @@ begin:"(-and|-as|-band|-bnot|-bor|-bxor|-casesensitive|-ccontains|-ceq|-cge|-cgt
   #richToolbar{display:none;align-items:center;gap:6px;flex-wrap:wrap;
     padding:6px 16px;border-bottom:1px solid var(--border);background:var(--sidebar)}
   #richToolbar.show{display:flex}
-  #richToolbar.source-only > :not([data-rich-cmd="codeBlock"],[data-rich-cmd="task"],[data-history],[data-block-format]){display:none}
-  #richToolbar.code-file > :is([data-rich-cmd],[data-block-format]){display:none}
-  #richToolbar [data-block-format][aria-pressed="true"]{background:var(--active);color:var(--accent)}
+  #richToolbar.source-only > :not([data-rich-cmd="codeBlock"],[data-rich-cmd="task"],[data-history],[data-block-format],[data-indent],#spellcheckBtn){display:none}
+  #richToolbar.code-file > :is([data-rich-cmd],[data-block-format],[data-indent]){display:none}
+  #richToolbar :is([data-block-format],#spellcheckBtn)[aria-pressed="true"]{background:var(--active);color:var(--accent)}
   #richToolbar.source-only > #insertCodeBlock{display:none}
   .editor-dialog{width:min(540px,calc(100% - 32px));padding:20px;
     background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:var(--ui-radius)}
@@ -1664,18 +1682,30 @@ begin:"(-and|-as|-band|-bnot|-bor|-bxor|-casesensitive|-ccontains|-ceq|-cge|-cgt
   #sourceNumbers{position:absolute;z-index:1;overflow:hidden;pointer-events:none;
     width:var(--gutter-width);background:var(--bg);color:var(--muted);
     text-align:right;font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
-  #sourceNumbers span{position:absolute;right:6px;transform:translateY(-50%)}
-  #sourceNumbers .heading-level{right:auto;left:4px;width:1.4em;border-radius:50%;text-align:center;
-    background:var(--active);color:var(--fg)}
+  #sourceNumbers span{position:absolute;transform:translateY(-50%)}
+  #sourceNumbers .line-number{right:42px}
+  #sourceNumbers .find-line{right:2px}
+  #sourceNumbers .fold-line{right:18px}
+  #body.wysiwyg:not(.code-visual) #wysiwyg{padding-inline-start:52px}
+  #body.wysiwyg.visual-numbered:not(.code-visual) #wysiwyg{padding-inline-start:78px}
+  .visual-line-number{position:absolute;transform:translate(-100%,-50%);pointer-events:none;
+    color:var(--muted);font:13px ui-monospace,SFMono-Regular,Menlo,monospace}
+  .heading-level{position:absolute;min-width:22px;padding:1px 2px;box-sizing:border-box;
+    border:1px solid var(--accent);border-radius:var(--ui-radius);text-align:center;
+    background:var(--active);color:var(--fg);font:700 11px/1.25 ui-monospace,monospace;pointer-events:none}
+  #sourceNumbers .heading-level{right:17px}
+  .visual-heading-level{transform:translateY(-50%)}
+  .line-marker.search-marker,.find-line{border-radius:var(--ui-radius)}
+  .line-marker.search-marker{width:5px;height:11px;transform:translate(-50%,-50%)}
   #body.numbered #editor{padding-left:calc(var(--gutter-width) + 24px)}
-  #body.heading-gutter #editor{padding-left:calc(var(--gutter-width) + 12px)}
+  #body.source-gutter #editor{padding-left:calc(var(--gutter-width) + 12px)}
   #saveCloudBtn.sync-highlight{background:var(--active);box-shadow:inset 0 0 0 2px var(--accent)}
   @media print{
     :root[data-theme]{--bg:#fff;--fg:#111;--muted:#444;--border:#bbb;
       --sidebar:#fff;--code-bg:#f5f5f5;--accent:#174f89}
     html,body,#app,#main,#body{display:block!important;height:auto!important;overflow:visible!important}
-    #sidebar,#sideResizer,#toolbar,#findBar,#warnBar,#richToolbar,
-    #editor,#splitResizer,#wysiwyg,#sourceNumbers,.line-marker,#dropzone{display:none!important}
+    #sidebar,#sideResizer,#toolbar,#findBar,#warnBar,#richToolbar,#pinMarkers,
+    #editor,#splitResizer,#wysiwyg,#sourceNumbers,#sourceDecorations,#foldedSource,.line-marker,#dropzone{display:none!important}
     #body #content{display:block!important;width:auto!important;max-width:none;min-height:0;
       margin:0!important;padding:0!important;overflow:visible!important;border:0;color:var(--fg)}
     #content :is(h1,h2,h3,h4,h5,h6){break-after:avoid}
@@ -1698,7 +1728,7 @@ begin:"(-and|-as|-band|-bnot|-bor|-bxor|-casesensitive|-ccontains|-ceq|-cge|-cgt
     @page{margin:16mm}
     html,body,#app,#main,#body,#body.split{display:block;height:auto;overflow:visible}
     #sidebar,#sideResizer,#toolbar,#findBar,#warnBar,#richToolbar,#body #editor,
-    #body #splitResizer,#body #wysiwyg,#dropzone,.line-marker,.editor-dialog{display:none !important}
+    #body #splitResizer,#body #wysiwyg,#sourceDecorations,#foldedSource,#dropzone,.line-marker,.editor-dialog{display:none !important}
     #body #content,#body.edit #content,#body.wysiwyg #content,#body.split #content{display:block;width:auto;max-width:none;
       margin:0;padding:0;border:0;overflow:visible}
     body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1791,6 +1821,7 @@ begin:"(-and|-as|-band|-bnot|-bor|-bxor|-casesensitive|-ccontains|-ceq|-cge|-cgt
       <button class="btn small" id="reloadBtn" title="Recargar desde el archivo original" aria-label="Recargar desde el archivo original"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
       <button class="btn small" id="saveBtn" title="Guardar en el archivo original" aria-label="Guardar en el archivo original"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
       <button class="btn small" id="saveCloudBtn" type="button" title="Guardar en la nube" aria-label="Guardar en la nube" aria-haspopup="dialog"></button>
+      <span id="cloudProgress" role="status" hidden></span>
       <button type="button" class="btn small" id="printBtn" title="Exportar a PDF" aria-label="Exportar a PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM6 12h.01"/></svg></button>
       <button class="btn small primary" id="downloadBtn" title="Descargar una copia" aria-label="Descargar una copia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
     </div>
@@ -1815,13 +1846,10 @@ begin:"(-and|-as|-band|-bnot|-bor|-bxor|-casesensitive|-ccontains|-ceq|-cge|-cgt
     <div id="richToolbar" aria-label="Herramientas de edición">
       <button id="undoBtn" class="btn small" data-history="undo" title="Deshacer" aria-label="Deshacer" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 14-5-5 5-5M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
       <button id="redoBtn" class="btn small" data-history="redo" title="Rehacer" aria-label="Rehacer" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5m5 5H10a5 5 0 0 0 0 10h3"/></svg></button>
-      <button type="button" class="btn small" data-block-format="p" title="Párrafo" aria-label="Párrafo">P</button>
-      <button type="button" class="btn small" data-block-format="h1" title="Título 1" aria-label="Título 1">T1</button>
-      <button type="button" class="btn small" data-block-format="h2" title="Título 2" aria-label="Título 2">T2</button>
-      <button type="button" class="btn small" data-block-format="h3" title="Título 3" aria-label="Título 3">T3</button>
-      <button type="button" class="btn small" data-block-format="h4" title="Título 4" aria-label="Título 4">T4</button>
-      <button type="button" class="btn small" data-block-format="h5" title="Título 5" aria-label="Título 5">T5</button>
-      <button type="button" class="btn small" data-block-format="h6" title="Título 6" aria-label="Título 6">T6</button>
+      <button type="button" class="btn small" data-block-format="h1" title="Insertar título" aria-label="Insertar título"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5v14M15 5v14M4 12h11M19 19h2"/></svg></button>
+      <button type="button" class="btn small" data-indent="-1" title="Disminuir nivel de título o sangría" aria-label="Disminuir nivel de título o sangría">⇤</button>
+      <button type="button" class="btn small" data-indent="1" title="Aumentar nivel de título o sangría" aria-label="Aumentar nivel de título o sangría">⇥</button>
+      <button type="button" class="btn small" id="spellcheckBtn" aria-label="Verificación de ortografía" title="Verificación de ortografía">ABC✓</button>
       <button type="button" class="btn small" data-block-format="blockquote" title="Cita" aria-label="Cita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0c0 3.8-1.5 7-4 10m14-10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0c0 3.8-1.5 7-4 10"/></svg></button>
       <button type="button" class="btn small" data-block-format="pre" title="Texto preformateado" aria-label="Texto preformateado">C</button>
       <select id="insertCodeBlock" class="hidden" aria-label="Insertar bloque de código"></select>
@@ -1841,7 +1869,9 @@ begin:"(-and|-as|-band|-bnot|-bor|-bxor|-casesensitive|-ccontains|-ceq|-cge|-cgt
            tabindex="0"></div>
       <div id="content" class="welcome"></div>
       <div id="wysiwyg" contenteditable="true" spellcheck="true" aria-label="Editor visual de Markdown"></div>
-      <div id="sourceNumbers" aria-hidden="true" hidden></div>
+      <pre id="sourceDecorations" aria-hidden="true" hidden></pre>
+      <div id="sourceNumbers" hidden></div>
+      <div id="foldedSource" tabindex="0" aria-label="Código con bloques contraídos" hidden></div>
       <div id="pinMarkers" aria-hidden="true"></div>
       <span id="returnMarker" class="line-marker return" aria-hidden="true" hidden></span>
     </div>
@@ -1970,10 +2000,12 @@ saludar("Ana");</code></pre>
       <label for="cloudResolution" id="cloudResolutionLabel" hidden>El contenido en la nube cambió. ¿Qué quieres hacer?</label>
       <select id="cloudResolution" hidden>
         <option value="">Elige una opción</option>
-        <option value="replace">Reemplazar el archivo en la nube</option>
-        <option value="new">Crear un archivo con un enlace nuevo</option>
-        <option value="pull">Reemplazar el archivo local con el de la nube</option>
+        <option value="replace">Reemplazar archivo divergente en la nube</option>
+        <option value="pull">Reemplazar archivo local</option>
+        <option value="copy">Guardar copia local con nuevo nombre y enlace</option>
+        <option value="new">Crear nuevo archivo compartido</option>
       </select>
+      <label id="cloudNewLabel" hidden><input id="cloudNew" type="checkbox"> Crear enlace nuevo</label>
       <label for="cloudName" id="cloudNameLabel">Nombre del archivo</label>
       <input id="cloudName" type="text" autocomplete="off" maxlength="255">
       <label id="cloudTemporaryLabel"><input id="cloudTemporary" type="checkbox"> Temporal</label>
@@ -2475,9 +2507,13 @@ saludar("Ana");</code></pre>
     if (['none', '1', '6', '24'].includes(stored)) cloudExpirySuggestion = stored;
   } catch {}
 
+  const $cloudNew = document.getElementById('cloudNew');
+  const $cloudProgress = document.getElementById('cloudProgress');
+  const newCloudLink = () => $cloudNew.checked || ['new', 'copy'].includes($cloudResolution.value);
+
   function syncCloudNameFields(){
     const creating = cloudAction === 'save' &&
-      (!activeCloudLink(cloudFile) || $cloudResolution.value === 'new');
+      (!activeCloudLink(cloudFile) || newCloudLink());
     $cloudName.hidden = document.getElementById('cloudNameLabel').hidden = !creating;
     document.getElementById('cloudTemporaryLabel').hidden = !creating;
     $cloudName.disabled = !creating || $cloudTemporary.checked;
@@ -2500,13 +2536,14 @@ saludar("Ana");</code></pre>
 
   function selectedCloudExpiry(){
     if ($cloudExpiry.checked) return $cloudDuration.value;
-    const link = $cloudResolution.value !== 'new' && activeCloudLink(cloudFile);
+    const link = !newCloudLink() && activeCloudLink(cloudFile);
     return link && link.expiresAt === null ? 'keep' : 'none';
   }
 
   $cloudExpiry.addEventListener('change', syncCloudExpiryFields);
   $cloudTemporary.addEventListener('change', syncCloudNameFields);
   $cloudResolution.addEventListener('change', syncCloudNameFields);
+  $cloudNew.addEventListener('change', syncCloudNameFields);
 
   function temporaryCloudName(expiry, sourceName){
     const now = new Date();
@@ -2536,7 +2573,7 @@ saludar("Ana");</code></pre>
     return link && (link.expiresAt === null || link.expiresAt > Date.now()) ? link : null;
   }
 
-  function showCloudDialog(action, f = cur()){
+  function showCloudDialog(action, f = cur(), display = true){
     if (cloudBusy) return;
     cloudAction = action;
     cloudFile = f;
@@ -2567,17 +2604,18 @@ saludar("Ana");</code></pre>
     $cloudURL.required = opening;
     $cloudURL.hidden = document.getElementById('cloudURLLabel').hidden = !link && !opening;
     $cloudPaste.hidden = !opening;
-    $cloudPull.hidden = !update;
+    $cloudPull.hidden = document.getElementById('cloudNewLabel').hidden = !update;
     document.getElementById('cloudExpiryLabel').hidden = !saving;
     $cloudExpiry.checked = saving && (update ? update.expiresAt !== null : cloudExpirySuggestion !== 'none');
     $cloudDuration.value = update && update.expiresAt !== null ? 'keep' : suggestedCloudDuration();
     syncCloudNameFields();
     syncCloudExpiryFields();
-    $cloudUnshare.hidden = !link;
+    $cloudUnshare.hidden = !link || f.cloudLocked;
     $cloudSubmit.textContent = link ? 'Copiar código' : opening ? 'Abrir'
       : stopping ? 'Guardar en disco y dejar de compartir' : update ? 'Sincronizar' : 'Guardar en la nube';
     $cloudStatus.textContent = '';
     if (link) $cloudURL.value = f.cloud.id.replace(/^torbellino-editor-/, 'editor-anterior-');
+    if (!display) return;
     if (!$cloudDialog.open) $cloudDialog.showModal();
     const focusTarget = link || opening ? $cloudURL : saving ? (update ? $cloudExpiry : $cloudName) : $cloudSubmit;
     focusTarget.focus();
@@ -2676,10 +2714,13 @@ saludar("Ana");</code></pre>
 
   function showCloudConflict(version){
     cloudConflictVersion = version;
+    $cloudNew.checked = false;
+    document.getElementById('cloudNewLabel').hidden = true;
     $cloudResolution.hidden = document.getElementById('cloudResolutionLabel').hidden = false;
     $cloudResolution.required = true;
     $cloudResolution.value = '';
     syncCloudNameFields();
+    if (!$cloudDialog.open) $cloudDialog.showModal();
     $cloudResolution.focus();
   }
 
@@ -2742,8 +2783,20 @@ saludar("Ana");</code></pre>
     if (f.saving || f.closing) throw new Error('Espera a que termine la operación local.');
     const link = activeCloudLink(f);
     const { text } = f;
-    const resolution = automatic ? '' : pull ? 'pull' : $cloudResolution.value;
-    const createCopy = resolution === 'new';
+    const resolution = automatic ? '' : pull ? 'pull' : $cloudNew.checked ? 'new' : $cloudResolution.value;
+    const createLink = resolution === 'new' || resolution === 'copy';
+    let copyHandle;
+    if (resolution === 'copy'){
+      const name = $cloudTemporary.checked ? temporaryCloudName(expiry, f.name) : $cloudName.value.trim();
+      if (!name || name === f.name) throw new Error('Introduce otro nombre para la copia.');
+      if (hasSavePicker){
+        copyHandle = await chooseSaveHandle(name);
+        if (!copyHandle) return false;
+        if (copyHandle.name === f.name || (f.handle && await copyHandle.isSameEntry?.(f.handle))){
+          throw new Error('Selecciona un archivo distinto para la copia.');
+        }
+      }
+    }
     let current, credentials, name;
     if (link){
       current = await NoLoginAPI.read(link.id);
@@ -2775,10 +2828,12 @@ saludar("Ana");</code></pre>
           return 'updated';
         }
       }
-      if (createCopy) current = null;
+      if (createLink) current = null;
     } else {
       if (automatic || resolution === 'pull') return false;
-      credentials = await requestCryptoKey({ alias: f.encryptionAlias, chooseAlias: !f.encryptionAlias,
+      const aliases = Object.keys(sessionCryptoKeys);
+      const alias = f.encryptionAlias || (aliases.length === 1 ? aliases[0] : null);
+      credentials = await requestCryptoKey({ alias, chooseAlias: !alias,
         descText: 'Elige el alias y la frase clave para guardar el archivo cifrado.' });
     }
     if (!credentials) return false;
@@ -2786,26 +2841,55 @@ saludar("Ana");</code></pre>
     if (!current){
       name = $cloudTemporary.checked ? temporaryCloudName(expiry, f.name) : $cloudName.value.trim();
       if (!name) throw new Error('Introduce un nombre o marca Temporal.');
+      if (copyHandle) name = copyHandle.name;
     }
     if (new TextEncoder().encode(text).length > 374900){
       throw new Error('El archivo supera el tamaño permitido para una nota cifrada.');
     }
     const { alias, key } = credentials;
-    const encrypted = wrapCryptoEnvelope(alias, await encriptar(text, key));
-    const encryptedName = await encriptar(name, key);
-    const hours = expiry === 'none' ? null : expiry === 'keep' ? 24 : Number(expiry);
-    const expiresAt = expiry === 'keep' ? undefined : hours === null ? null : Date.now() + hours * 3600000;
-    if (!automatic) $cloudStatus.textContent = 'Guardando archivo cifrado…';
-    const note = current
-      ? await NoLoginAPI.update(current.id, encrypted, current.version, { expiresAt, encryptedName })
-      : await NoLoginAPI.create(crypto.randomUUID(), encrypted, hours, encryptedName);
-    if (note.content !== encrypted) throw new Error('El servicio devolvió contenido distinto del que se envió.');
-    await rememberCloudVersion(f, note, alias, text);
-    if (expiry !== 'keep'){
-      cloudExpirySuggestion = expiry;
-      try { localStorage.setItem('mdv.cloudExpiry', expiry); } catch {}
+    $cloudProgress.textContent = '🔒 Guardando en la nube…';
+    $cloudProgress.hidden = false;
+    $saveCloudBtn.setAttribute('aria-busy', 'true');
+    f.cloudWriting = true;
+    try {
+      const encrypted = wrapCryptoEnvelope(alias, await encriptar(text, key));
+      const encryptedName = await encriptar(name, key);
+      const hours = expiry === 'none' ? null : expiry === 'keep' ? 24 : Number(expiry);
+      const expiresAt = expiry === 'keep' ? undefined : hours === null ? null : Date.now() + hours * 3600000;
+      if (!automatic) $cloudStatus.textContent = '🔒 Guardando archivo cifrado…';
+      const note = current
+        ? await NoLoginAPI.update(current.id, encrypted, current.version, { expiresAt, encryptedName })
+        : await NoLoginAPI.create('editor-' + crypto.randomUUID(), encrypted, hours, encryptedName);
+      if (note.content !== encrypted) throw new Error('El servicio devolvió contenido distinto del que se envió.');
+      if (createLink){
+        const copy = addFile({ name, text, encrypted: true, encryptionAlias: alias, cloudOnly: true });
+        await rememberCloudVersion(copy, note, alias, text);
+        activate(copy.id);
+        cloudFile = copy;
+        if (copyHandle){
+          try {
+            await writeLocalFile(copyHandle, encrypted);
+            await adoptLocalFile(copy, copyHandle, text);
+          } catch(e){
+            throw new Error('Se creó el enlace de la copia, pero no se pudo guardar en disco. ' + e.message);
+          }
+        } else if (resolution === 'copy'){
+          downloadFile(name, encrypted);
+        }
+      } else {
+        if (!f.handle && !f.draftId) f.cloudOnly = true;
+        await rememberCloudVersion(f, note, alias, text);
+      }
+      if (expiry !== 'keep'){
+        cloudExpirySuggestion = expiry;
+        try { localStorage.setItem('mdv.cloudExpiry', expiry); } catch {}
+      }
+      return current ? 'updated' : 'created';
+    } finally {
+      f.cloudWriting = false;
+      $cloudProgress.hidden = true;
+      $saveCloudBtn.removeAttribute('aria-busy');
     }
-    return current ? 'updated' : 'created';
   }
 
   async function openFromCloud(value){
@@ -2814,14 +2898,16 @@ saludar("Ana");</code></pre>
     const data = await unlockCloudNote(note);
     if (!data) return false;
     const { name, text, credentials: { alias } } = data;
-    await storeCloudOriginal(note);
-    const existing = files.find(f => f.cloud?.id === id && f.cloud.version === note.version && f.name === name);
+    try { await storeCloudOriginal(note); }
+    catch(e){ console.warn('No se pudo guardar la versión de nube en el almacenamiento local.', e); }
+    const existing = files.find(f => !f.cloudLocked && f.cloud?.id === id && f.cloud.version === note.version && f.name === name);
+    const locked = files.findIndex(f => f.cloudLocked && f.cloud.id === id);
+    if (locked !== -1) files.splice(locked, 1);
     const f = existing || addFile({ name, text, encrypted: true, encryptionAlias: alias,
       cloud: cloudMetadata(note, alias), cloudOnly: true });
     f.cloudOriginal = note;
     f.cloudSyncedText = text;
     activate(f.id);
-    if (mode === 'view') setMode('split');
     return true;
   }
 
@@ -2865,7 +2951,23 @@ saludar("Ana");</code></pre>
     return true;
   }
 
-  $saveCloudBtn.addEventListener('click', () => showCloudDialog('save'));
+  async function quickCloudSave(){
+    const f = cur();
+    if (!f || cloudBusy || autoCloudBusy) return;
+    showCloudDialog('save', f, false);
+    await submitCloud({ preventDefault() {} });
+  }
+  $saveCloudBtn.addEventListener('click', quickCloudSave);
+  $saveCloudBtn.addEventListener('keydown', e => {
+    if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')){
+      e.preventDefault();
+      if (cur()) showCloudDialog('save');
+    }
+  });
+  $saveCloudBtn.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    if (cur()) showCloudDialog('save');
+  });
   $openCloudBtn.addEventListener('click', () => showCloudDialog('open'));
   $cloudClose.addEventListener('click', () => $cloudDialog.close());
   $cloudUnshare.addEventListener('click', () => showCloudDialog('stop', cloudFile));
@@ -2888,7 +2990,8 @@ saludar("Ana");</code></pre>
       cloudFile = null;
     }
   });
-  $cloudForm.addEventListener('submit', async e => {
+  $cloudForm.addEventListener('submit', submitCloud);
+  async function submitCloud(e){
     e.preventDefault();
     if (cloudBusy) return;
     if (cloudAction === 'link'){ await copyCloudLink(); return; }
@@ -2930,9 +3033,10 @@ saludar("Ana");</code></pre>
         renderSidebar();
       }
     }
-    if (done === 'created') showCloudDialog('link', file);
-    else if (done) $cloudDialog.close();
-  });
+    if (done === 'created') showCloudDialog('link', cloudFile);
+    else if (done && $cloudDialog.open) $cloudDialog.close();
+    else if ($cloudStatus.textContent && !$cloudDialog.open) await notify($cloudStatus.textContent);
+  }
 
   async function syncEditedCloudFiles(){
     if (!navigator.onLine || cloudBusy || autoCloudBusy || $cloudDialog.open || $cryptoKeyDialog.open) return;
@@ -3057,9 +3161,29 @@ saludar("Ana");</code></pre>
   const escHtml = s => String(s).replace(/[&<>"']/g, c => (
     {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
   ));
+  function expandMarkdownBullets(text){
+    if (!/^ {0,3}-[^\s-]/m.test(text) && !/^\s{2,}-[^\s-]/m.test(text)) return text;
+    let fence, inList = false;
+    return text.replace(/[^\r\n]+/g, line => {
+      const delimiter = /^[ \t]*(`{3,}|~{3,})(.*)$/.exec(line);
+      if (delimiter){
+        const [, run, tail] = delimiter;
+        if (!fence) fence = run;
+        else if (run[0] === fence[0] && run.length >= fence.length && !tail.trim()) fence = null;
+        return line;
+      }
+      if (fence) return line;
+      const indent = /^[ \t]*/.exec(line)[0].replace(/\t/g, '    ').length;
+      if (indent >= 4 && !inList) return line;
+      if (/^[ \t]*(?:-(?!-)|[+*](?=\s)|\d+[.)](?=\s))/.test(line)) inList = true;
+      else if (indent < 2 && line.trim()) inList = false;
+      return line.replace(/^([ \t]*)-(?=[^\s-])/, '$1- ');
+    });
+  }
+
   const render = text => {
     try {
-      return DOMPurify.sanitize(marked.parse(text), {ADD_ATTR:['target']});
+      return DOMPurify.sanitize(marked.parse(expandMarkdownBullets(text)), {ADD_ATTR:['target']});
     } catch(e){
       console.error('render failed', e);
       return `<div style="color:var(--warn-fg);background:var(--warn-bg);padding:12px;border-radius:6px">No se pudo mostrar el documento. ${escHtml(e && e.message || String(e))}</div>`;
@@ -3367,11 +3491,11 @@ saludar("Ana");</code></pre>
       setExtensionBadge(extension, fileNameParts(f.name).extension);
       heading.append(extension);
     }
-    if (f.encrypted){
+    if (f.encrypted || f.cloud){
       const lock = document.createElement('span');
       lock.className = 'lock-badge';
-      lock.title = `Archivo cifrado con el alias "${f.encryptionAlias || 'desconocido'}"`;
-      lock.setAttribute('aria-label', `Cifrado con alias ${f.encryptionAlias || 'desconocido'}`);
+      lock.title = `Archivo cifrado con el alias "${f.encryptionAlias || f.cloud?.alias || 'desconocido'}"`;
+      lock.setAttribute('aria-label', `Cifrado con alias ${f.encryptionAlias || f.cloud?.alias || 'desconocido'}`);
       lock.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
       heading.append(lock);
     }
@@ -3562,6 +3686,7 @@ saludar("Ana");</code></pre>
     const shared = activeCloudLink(f);
     $saveCloudBtn.title = shared ? 'Sincronizar archivo compartido' : 'Guardar en la nube';
     $saveCloudBtn.setAttribute('aria-label', $saveCloudBtn.title);
+    $saveCloudBtn.title += ' · Clic derecho para opciones';
     $saveCloudBtn.classList.toggle('sync-highlight', !!shared && f.cloudHighlightUntil > Date.now());
     $curSize.textContent = fmtBytes(f.size);
     $viewAs.value = f.viewAs;
@@ -3574,7 +3699,7 @@ saludar("Ana");</code></pre>
     if ($encryptBtn){
       $encryptBtn.classList.toggle('on', !!f.encrypted);
       $encryptBtn.title = f.encrypted
-        ? `Archivo cifrado con alias "${f.encryptionAlias || 'desconocido'}" (clic para desactivar el cifrado)`
+        ? `Archivo cifrado con alias "${f.encryptionAlias || f.cloud?.alias || 'desconocido'}" (clic para desactivar el cifrado)`
         : 'Archivo sin cifrar (clic para cifrar al guardar)';
       $encryptBtn.setAttribute('aria-label', $encryptBtn.title);
       $encryptBtn.innerHTML = f.encrypted
@@ -3682,6 +3807,11 @@ saludar("Ana");</code></pre>
   }
 
   function revealSource(start, end = start){
+    if (cur()?.folds?.size){
+      cur().folds.clear();
+      $foldedSource.hidden = true;
+      scheduleLineMarkers();
+    }
     const top = measureSource(lineTop => lineTop(start));
     $editor.setSelectionRange(start, end);
     $editor.scrollTop = top - $editor.clientHeight / 3;
@@ -3695,11 +3825,24 @@ saludar("Ana");</code></pre>
   }
 
   const escapePattern = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const sourceOffset = (text, offset) => text.slice(0, offset).replace(/\r\n/g, '\n').length;
+  const sourceOffset = (text, offset) => text.slice(0, offset).replace(/\r\n?/g, '\n').length;
   let findIndex = 0;
+  let currentMatch;
+  let findMarkTimer;
+  let showFindMark = false;
+
+  function markFoundLine(){
+    clearTimeout(findMarkTimer);
+    showFindMark = true;
+    findMarkTimer = setTimeout(() => {
+      showFindMark = false;
+      scheduleLineMarkers();
+    }, 2400);
+  }
   function refreshFind(step = 0, reveal = false, resumeAfter = null){
     scheduleLineMarkers();
     CSS.highlights?.delete('document-current');
+    currentMatch = null;
     if ($findBar.classList.contains('hidden') || !cur()) return;
     const surface = navigationSurface();
     const index = surface === $editor ? { text: cur().text } : textIndex(surface);
@@ -3725,10 +3868,14 @@ saludar("Ana");</code></pre>
     $findStatus.textContent = `${findIndex + 1} de ${count}`;
     const match = matches[findIndex];
     const start = match.index, end = start + match[0].length;
+    if (reveal) markFoundLine();
     if (surface === $editor){
-      if (reveal) revealSource(sourceOffset(index.text, start), sourceOffset(index.text, end));
+      const from = sourceOffset(index.text, start), to = sourceOffset(index.text, end);
+      currentMatch = { from, to };
+      if (reveal) revealSource(from, to);
     } else if (index.entries.length){
       const range = textRange(index, start, end);
+      currentMatch = { range };
       if (CSS.highlights) CSS.highlights.set('document-current', new Highlight(range));
       if (reveal) revealRange(range);
     }
@@ -3815,13 +3962,280 @@ saludar("Ana");</code></pre>
   function updateLineNumbers(){
     const show = panes.lineNumbers ?? (panes.defaultLineNumbers === true);
     const source = !!cur() && navigationSurface() === $editor;
+    $body.classList.toggle('source-gutter', source);
     const headings = source && !cur().viewAs;
     $lineNumbersBtn.setAttribute('aria-pressed', String(show));
     $body.classList.toggle('numbered', source && show);
+    $body.classList.toggle('visual-numbered', !!cur() && navigationSurface() === $wysiwyg && show);
     $body.classList.toggle('heading-gutter', headings);
-    $sourceNumbers.hidden = !source || (!show && !headings);
+    $sourceNumbers.hidden = !source;
     scheduleLineMarkers();
   }
+
+
+  const $sourceDecorations = document.getElementById('sourceDecorations');
+  const $foldedSource = document.getElementById('foldedSource');
+  let codeStructure = { blocks: new Map(), comments: new Map() };
+
+  function getCodeStructure(){
+    const file = cur(), language = file?.viewAs, value = $editor.value;
+    if (file && (file.foldText !== value || file.foldLanguage !== language)){
+      file.folds?.clear();
+      Object.assign(file, { foldText: value, foldLanguage: language });
+    }
+    if (codeStructure.value === value && codeStructure.language === language) return;
+    const lines = value.split('\n'), blocks = new Map(), comments = new Map(), explicit = new Set();
+    codeStructure = { value, language, lines, blocks, comments };
+    if (!language || language === 'plaintext' || !hljs.getLanguage(language)) return;
+
+    const scratch = document.createElement('div');
+    scratch.innerHTML = hljs.highlight(value, { language, ignoreIllegals: true }).value;
+    const walker = document.createTreeWalker(scratch, NodeFilter.SHOW_TEXT);
+    let masked = '', row = 0;
+    for (let node; (node = walker.nextNode());){
+      const parent = node.parentElement;
+      const comment = parent.closest('.hljs-comment');
+      if (comment && !comment.textContent.includes('\n')) explicit.add(row);
+      row += node.data.split('\n').length - 1;
+      masked += comment || parent.closest('.hljs-string,.hljs-regexp') ? node.data.replace(/[^\n]/g, ' ') : node.data;
+    }
+    const stack = [];
+    const annotate = (line, start) => comments.set(line, Array.from(lines[start].trim()).slice(0, 30).join(''));
+    function finish(block, end, annotateEnd = true){
+      if (end <= block.start) return;
+      blocks.set(block.start, { end, summary: explicit.has(block.start) ? '' : lines[block.start + 1].trim() });
+      if (annotateEnd && block.ifStart !== undefined) annotate(end, block.ifStart);
+    }
+    let previous = -1, pythonHeader, depth = 0;
+    let nextBranch;
+    const codeLines = masked.split('\n');
+    for (const [i, raw] of codeLines.entries()){
+      const code = raw.trim();
+      if (!code) continue;
+      if (language === 'python'){
+        const indent = raw.match(/^\s*/)[0].replace(/\t/g, '        ').length;
+        const continuing = depth > 0;
+        for (const char of code){
+          if ('([{'.includes(char)) depth++;
+          else if (')]}'.includes(char)) depth = Math.max(0, depth - 1);
+        }
+        if (continuing){
+          if (!depth && pythonHeader && code.endsWith(':')) stack.push(pythonHeader);
+          if (!depth) pythonHeader = null;
+          previous = i;
+          continue;
+        }
+        let branch;
+        while (stack.length && indent <= stack.at(-1).indent){
+          const block = stack.pop();
+          const continuation = indent === block.indent && block.ifStart !== undefined && /^(?:elif\b|else\s*:)/.test(code);
+          if (continuation){
+            branch = block.ifStart;
+            annotate(i, branch);
+          }
+          finish(block, previous, !continuation);
+        }
+        if (/^(?:async\s+)?(?:def|class|if|elif|else|for|while|try|except|finally|with|match|case)\b/.test(code)){
+          const header = { start: i, indent, ifStart: /^if\b/.test(code) ? i : branch };
+          if (depth) pythonHeader = header;
+          else if (code.endsWith(':')) stack.push(header);
+        }
+      } else if (language === 'sql' || language === 'pgsql'){
+        const close = /^END(?:\s+(IF|CASE|LOOP|WHILE|REPEAT))?(?=\s|;|$)/i.exec(code);
+        const block = stack.at(-1);
+        if (close){
+          if (block && (!close[1] || close[1].toUpperCase() === block.type)) finish(stack.pop(), i);
+        } else if (/^(?:ELSE|ELSIF|ELSEIF)\b/i.test(code) && block?.type === 'IF'){
+          annotate(i, block.start);
+        } else {
+          const type = /^(BEGIN|IF|CASE|LOOP|WHILE|REPEAT)\b/i.exec(code)?.[1].toUpperCase();
+          if (type && !/^BEGIN\s+(?:TRAN|TRANSACTION|WORK)\b/i.test(code)){
+            stack.push({ start: i, type, ifStart: type === 'IF' ? i : undefined });
+          }
+        }
+      } else {
+        let branch;
+        if (nextBranch !== undefined){
+          if (/^else\b/.test(code)){
+            branch = nextBranch;
+            annotate(i, branch);
+          }
+          nextBranch = undefined;
+        }
+        for (const { 0: char, index } of raw.matchAll(/[{}]/g)){
+          if (char === '{'){
+            stack.push({ start: i, ifStart: branch ?? (/\bif\s*\(/.test(raw.slice(0, index)) ? i : undefined) });
+          } else if (stack.length){
+            const block = stack.pop();
+            const rest = raw.slice(index + 1).trim();
+            const sameLine = /^else\b/.test(rest);
+            const following = !rest && /^else\b/.test(codeLines[i + 1]?.trim());
+            const continuation = block.ifStart !== undefined && (sameLine || following);
+            if (continuation){
+              if (sameLine){
+                branch = block.ifStart;
+                annotate(i, branch);
+              } else {
+                nextBranch = block.ifStart;
+              }
+            }
+            finish(block, continuation && sameLine ? i - 1 : i, !continuation);
+          }
+        }
+      }
+      previous = i;
+    }
+    if (language === 'python') while (stack.length) finish(stack.pop(), previous);
+  }
+
+  function foldButton(line, collapsed){
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'fold-line';
+    button.textContent = collapsed ? '+' : '−';
+    button.setAttribute('aria-expanded', String(!collapsed));
+    button.setAttribute('aria-label', (collapsed ? 'Expandir' : 'Contraer') + ' bloque de línea ' + (line + 1));
+    button.dataset.fold = line;
+    button.addEventListener('click', () => {
+      const file = cur();
+      file.folds ??= new Set();
+      if (collapsed) file.folds.delete(line);
+      else file.folds.add(line);
+      drawFoldedSource(true, line);
+      scheduleLineMarkers();
+      requestAnimationFrame(() => {
+        const surface = $foldedSource.hidden ? $sourceNumbers : $foldedSource;
+        surface.querySelector('[data-fold="' + line + '"]')?.focus({ preventScroll: true });
+      });
+    });
+    return button;
+  }
+
+  function positionSourceLayer(layer){
+    const bounds = $editor.getBoundingClientRect(), box = $body.getBoundingClientRect();
+    const style = getComputedStyle($editor);
+    Object.assign(layer.style, {
+      left: bounds.left - box.left + $body.scrollLeft + 'px',
+      top: bounds.top - box.top + $body.scrollTop + 'px',
+      width: $editor.clientWidth + 'px', height: $editor.clientHeight + 'px',
+      padding: style.padding, font: style.font, tabSize: style.tabSize,
+    });
+  }
+
+  function dynamicComment(text){
+    const span = document.createElement('span');
+    span.className = 'dynamic-comment';
+    span.textContent = '↳ ' + text;
+    return span;
+  }
+
+  let decorationKey, decorationCode;
+  function drawSourceDecorations(source){
+    const visible = source && (mode === 'edit' || currentMatch || codeStructure.comments.size);
+    $sourceDecorations.hidden = !visible;
+    if (!visible) return;
+    const key = [mode, currentMatch?.from, currentMatch?.to].join(':');
+    if (decorationCode !== codeStructure || decorationKey !== key){
+      decorationCode = codeStructure;
+      decorationKey = key;
+      const fragment = document.createDocumentFragment();
+      const from = currentMatch?.from ?? -1, to = currentMatch?.to ?? -1;
+      let offset = 0;
+      for (const [i, line] of codeStructure.lines.entries()){
+        const segment = /[^\x20-\x7e\t]/gu;
+        const ends = new Map();
+        if (mode === 'edit'){
+          for (const { 0: char, index } of line.matchAll(segment)){
+            ends.set(index, [char, /[áéíóúüñÁÉÍÓÚÜÑ]/.test(char) ? 'special-char' : 'special-char strong']);
+          }
+        }
+        const cuts = new Set([0, line.length]);
+        for (const [index, [char]] of ends){ cuts.add(index); cuts.add(index + char.length); }
+        if (from > offset && from < offset + line.length) cuts.add(from - offset);
+        if (to > offset && to < offset + line.length) cuts.add(to - offset);
+        const sorted = [...cuts].sort((a, b) => a - b);
+        for (let j = 0; j < sorted.length - 1; j++){
+          const start = sorted[j], text = line.slice(start, sorted[j + 1]);
+          const cls = (offset + start >= from && offset + start < to ? 'find-hit' : '') || ends.get(start)?.[1];
+          if (cls){
+            const span = document.createElement('span');
+            span.className = cls;
+            span.textContent = text;
+            fragment.append(span);
+          } else fragment.append(text);
+        }
+        const comment = codeStructure.comments.get(i);
+        if (comment) fragment.append(dynamicComment(comment));
+        if (i < codeStructure.lines.length - 1) fragment.append('\n');
+        offset += line.length + 1;
+      }
+      fragment.append('\u200b');
+      $sourceDecorations.replaceChildren(fragment);
+    }
+    positionSourceLayer($sourceDecorations);
+    $sourceDecorations.scrollTop = $editor.scrollTop;
+  }
+
+  let foldedFile, foldedStructure, foldedKey;
+  function drawFoldedSource(source, anchor){
+    const file = cur();
+    if (!source || !file?.folds?.size || !file.viewAs){
+      $foldedSource.hidden = true;
+      return;
+    }
+    const entering = $foldedSource.hidden;
+    const key = [...file.folds].join(',') + ':' + $body.classList.contains('numbered');
+    $foldedSource.hidden = false;
+    positionSourceLayer($foldedSource);
+    if (foldedFile === file && foldedStructure === codeStructure && foldedKey === key && !entering) return;
+    foldedFile = file;
+    foldedStructure = codeStructure;
+    foldedKey = key;
+    const scroll = entering ? $editor.scrollTop : $foldedSource.scrollTop;
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < codeStructure.lines.length; i++){
+      const row = document.createElement('div');
+      row.className = 'folded-row';
+      row.dataset.line = i;
+      row.append(codeStructure.lines[i] || '\u200b');
+      if ($body.classList.contains('numbered')){
+        const number = document.createElement('span');
+        number.className = 'folded-number';
+        number.textContent = i + 1;
+        row.prepend(number);
+      }
+      const block = codeStructure.blocks.get(i), folded = block && file.folds.has(i);
+      if (block) row.prepend(foldButton(i, folded));
+      const comment = folded ? block.summary : codeStructure.comments.get(i);
+      if (comment) row.append(dynamicComment(comment));
+      else if (folded) row.append(' …');
+      fragment.append(row);
+      if (folded) i = block.end;
+    }
+    $foldedSource.replaceChildren(fragment);
+    $foldedSource.scrollTop = scroll;
+    if (entering && anchor !== undefined){
+      $foldedSource.querySelector('[data-line="' + anchor + '"]')?.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function resumeCodeEditing(line){
+    cur().folds.clear();
+    $foldedSource.hidden = true;
+    $editor.focus({ preventScroll: true });
+    revealSource(lineStarts[line] ?? $editor.selectionStart);
+    scheduleLineMarkers();
+  }
+  $foldedSource.addEventListener('click', e => {
+    const row = e.target.closest('[data-line]');
+    if (row && !e.target.closest('button')) resumeCodeEditing(Number(row.dataset.line));
+  });
+  $foldedSource.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){
+      e.preventDefault();
+      resumeCodeEditing();
+    }
+  });
 
   function drawSourceNumbers(source){
     if (!source || $sourceNumbers.hidden) return;
@@ -3837,7 +4251,7 @@ saludar("Ana");</code></pre>
       headingGutterText = value;
       headingGutterLevels = new Map(outlineEntries({ text: value }).map(entry => [entry.offset, entry.level]));
     }
-    $body.style.setProperty('--gutter-width', (showNumbers ? String(lineStarts.length).length + (showHeadings ? 4 : 2) : 3) + 'ch');
+    $body.style.setProperty('--gutter-width', 'calc(' + (showNumbers ? String(lineStarts.length).length + 'ch + ' : '') + '44px)');
     const bounds = $editor.getBoundingClientRect();
     const body = $body.getBoundingClientRect();
     const height = $editor.clientHeight;
@@ -3862,24 +4276,42 @@ saludar("Ana");</code></pre>
           const badge = document.createElement('span');
           badge.className = 'heading-level';
           badge.style.top = y + 'px';
-          badge.textContent = level;
+          badge.textContent = 'T' + level;
+          badge.setAttribute('aria-label', 'Título ' + level);
           numbers.append(badge);
+        }
+        const fold = codeStructure.blocks.get(i);
+        if (fold) {
+          const button = foldButton(i, false);
+          button.style.top = y + 'px';
+          numbers.append(button);
+        }
+        if (showFindMark && currentMatch?.from >= lineStarts[i] &&
+            currentMatch.from < (lineStarts[i+1] ?? Infinity)){
+          const marker = document.createElement('span');
+          marker.className = 'find-line';
+          marker.style.top = y + 'px';
+          numbers.append(marker);
         }
         if (showNumbers){
           const number = document.createElement('span');
+          number.className = 'line-number';
+          number.setAttribute('aria-hidden', 'true');
           number.style.top = y + 'px';
           number.textContent = i + 1;
           numbers.append(number);
         }
       }
+      const focused = $sourceNumbers.contains(document.activeElement) ? document.activeElement.dataset.fold : null;
       $sourceNumbers.replaceChildren(numbers);
+      if (focused != null) $sourceNumbers.querySelector('[data-fold="' + focused + '"]')?.focus({ preventScroll: true });
     });
   }
 
   $lineNumbersBtn.addEventListener('click', () => {
     panes.lineNumbers = $lineNumbersBtn.getAttribute('aria-pressed') !== 'true';
     writePanes(panes);
-    if (panes.lineNumbers && navigationSurface() !== $editor) setMode('split');
+    if (panes.lineNumbers && mode === 'view') setMode('split');
     updateLineNumbers();
   });
   $defaultLineNumbers.addEventListener('change', () => {
@@ -3889,6 +4321,41 @@ saludar("Ana");</code></pre>
     updateLineNumbers();
   });
 
+  function drawVisualNumbers(bounds){
+    const rects = [];
+    const walker = document.createTreeWalker($wysiwyg, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    const range = document.createRange();
+    for (let node; (node = walker.nextNode());){
+      if (node.nodeType === Node.TEXT_NODE){
+        if (!node.length) continue;
+        range.selectNodeContents(node);
+        rects.push(...range.getClientRects());
+      } else if (node.matches('br,hr,img,input')){
+        rects.push(node.getBoundingClientRect());
+      }
+    }
+    if (!rects.length && !$wysiwyg.textContent){
+      const top = $wysiwyg.getBoundingClientRect().top + parseFloat(getComputedStyle($wysiwyg).paddingTop);
+      rects.push({ top, bottom: top + parseFloat(getComputedStyle($wysiwyg).lineHeight) });
+    }
+    const left = $wysiwyg.getBoundingClientRect().left - bounds.left +
+      parseFloat(getComputedStyle($wysiwyg).paddingLeft) - 52;
+    let line = 0, previousBottom = -Infinity;
+    for (const rect of rects.sort((a, b) => a.top - b.top)){
+      const center = (rect.top + rect.bottom) / 2;
+      if (rect.bottom <= rect.top || center <= previousBottom) continue;
+      previousBottom = rect.bottom;
+      line++;
+      if (center < bounds.top || center > bounds.bottom) continue;
+      const number = document.createElement('span');
+      number.className = 'visual-line-number';
+      number.textContent = line;
+      number.style.left = left + 'px';
+      number.style.top = center - bounds.top + $body.scrollTop + 'px';
+      $pinMarkers.append(number);
+    }
+  }
+
   function scheduleLineMarkers(){
     if (markerFrame) return;
     markerFrame = requestAnimationFrame(() => {
@@ -3896,8 +4363,39 @@ saludar("Ana");</code></pre>
       const f = cur();
       const surface = navigationSurface();
       const source = surface === $editor;
+      if (source) getCodeStructure();
       drawSourceNumbers(source);
+      drawSourceDecorations(source);
+      drawFoldedSource(source);
       $pinMarkers.replaceChildren();
+      if (!source && f){
+        const bodyBounds = $body.getBoundingClientRect();
+        if ($body.classList.contains('visual-numbered')) drawVisualNumbers(bodyBounds);
+        const contentLeft = surface.getBoundingClientRect().left - bodyBounds.left +
+          parseFloat(getComputedStyle(surface).paddingLeft);
+        const headingNodes = surface === $wysiwyg ? surface.querySelectorAll('h1,h2,h3,h4,h5,h6') : [];
+        for (const heading of headingNodes){
+          const rect = heading.getBoundingClientRect();
+          if (rect.bottom < bodyBounds.top || rect.top > bodyBounds.bottom) continue;
+          const badge = document.createElement('span');
+          badge.className = 'heading-level visual-heading-level';
+          badge.textContent = 'T' + heading.tagName[1];
+          badge.style.left = contentLeft - 44 + 'px';
+          badge.style.top = rect.top - bodyBounds.top + $body.scrollTop +
+            parseFloat(getComputedStyle(heading).lineHeight) / 2 + 'px';
+          $pinMarkers.append(badge);
+        }
+        if (showFindMark && currentMatch?.range){
+          const rect = currentMatch.range.getClientRects()[0];
+          if (rect && rect.top >= bodyBounds.top && rect.bottom <= bodyBounds.bottom){
+            const marker = document.createElement('span');
+            marker.className = 'line-marker search-marker';
+            marker.style.left = Math.max(3, contentLeft - 7) + 'px';
+            marker.style.top = rect.top - bodyBounds.top + $body.scrollTop + rect.height / 2 + 'px';
+            $pinMarkers.append(marker);
+          }
+        }
+      }
       const marks = f?.bookmarks || [];
       const markers = [[$returnMarker, f?.returnLine]];
       for (const mark of marks){
@@ -3918,10 +4416,10 @@ saludar("Ana");</code></pre>
       const style = getComputedStyle(surface);
       const viewport = source ? bounds : body;
       const left = bounds.left - body.left + $body.scrollLeft + parseFloat(style.paddingLeft)
-        - (source ? 10 : parseFloat(style.paddingLeft) / 2);
+        - (source ? 6 : 16);
       function place(element, y){
         if (y < viewport.top + 5 || y > viewport.bottom - 5) return;
-        element.style.left = left + 'px';
+        element.style.left = (left + (element === $returnMarker ? 8 : 0)) + 'px';
         element.style.top = y - body.top + $body.scrollTop + 'px';
         element.hidden = false;
       }
@@ -4484,7 +4982,31 @@ saludar("Ana");</code></pre>
     if (mode === 'split') syncSplitScroll($editor);
   }
 
+  async function unlockRestoredCloud(f){
+    if (f.unlocking || $cryptoKeyDialog.open) return;
+    f.unlocking = true;
+    try {
+      const note = await cloudOriginalRequest('readonly', store => store.get(cloudOriginalKey(f.cloud)))
+        .catch(() => null) || await NoLoginAPI.read(f.cloud.id);
+      const decoded = await unlockCloudNote(note);
+      if (!decoded || !files.includes(f)) return;
+      Object.assign(f, { cloudLocked: false, text: decoded.text, savedText: decoded.text,
+        viewAs: detectViewAs(f.name, decoded.text), size: new Blob([decoded.text]).size });
+      await rememberCloudVersion(f, note, decoded.credentials.alias, decoded.text);
+      activate(f.id);
+    } catch(e){
+      await notify(e.message);
+    } finally {
+      f.unlocking = false;
+    }
+  }
+
   function activate(id){
+    const target = files.find(file => file.id === id);
+    if (target?.cloudLocked){
+      unlockRestoredCloud(target);
+      return;
+    }
     if (id !== null && id === activeId){
       updateToolbar();
       renderSidebar();
@@ -4510,7 +5032,7 @@ saludar("Ana");</code></pre>
     recentFileIds.unshift(id);
     $content.classList.remove('welcome');
     $editor.value = f.text;
-    if (mode === 'wysiwyg') setMode(mode, { capture: false, focus: false });
+    if (!previous || mode === 'wysiwyg') setMode(previous ? mode : 'wysiwyg', { capture: false, focus: false });
     else renderPreview();
     updateToolbar();
     renderSidebar();
@@ -4525,7 +5047,7 @@ saludar("Ana");</code></pre>
   }
 
   async function closeFiles(targets, message){
-    if (!targets.length || targets.some(f => f.saving || f.closing)) return;
+    if (!targets.length || targets.some(f => f.saving || f.closing || f.cloudWriting)) return;
     for (const f of targets) f.closing = true;
     try {
       await Promise.all(targets.map(f => f.draftWrite));
@@ -4812,7 +5334,7 @@ saludar("Ana");</code></pre>
   async function openFiles(){
     try {
       if (desktop) {
-        if (await openDesktopFiles(await desktop.OpenFiles()) && mode === 'view') setMode('split');
+        await openDesktopFiles(await desktop.OpenFiles());
         return;
       }
       await openHandles(await window.showOpenFilePicker({
@@ -4839,7 +5361,7 @@ saludar("Ana");</code></pre>
   document.getElementById('newBtn').addEventListener('click', () => {
     const f = createDraft('Sin título.md', '# Nuevo documento\n\n');
     activate(f.id);
-    setMode('edit');
+    if (mode !== 'wysiwyg') setMode('wysiwyg');
   });
 
   $clearBtn.addEventListener('click', () => closeFiles([...files],
@@ -5138,7 +5660,9 @@ saludar("Ana");</code></pre>
     const format = !cur() || cur().viewAs ? '' : surface === $editor ? activeSourceBlockFormat()
       : surface === $wysiwyg ? activeVisualBlockFormat() : '';
     for (const button of blockFormatButtons){
-      button.setAttribute('aria-pressed', String(button.dataset.blockFormat === format));
+      if (button.dataset.blockFormat !== 'h1'){
+        button.setAttribute('aria-pressed', String(button.dataset.blockFormat === format));
+      }
     }
   }
   function richCommand(cmd){
@@ -5289,7 +5813,7 @@ saludar("Ana");</code></pre>
       prefix + line.replace(/^(?: {0,3}#{1,6}[ \t]+| {0,3}>[ \t]?| {4}|\t)/, '')).join('\n');
     $editor.setRangeText(text, start, end, 'select');
     $editor.focus();
-    recordEdit(f, $editor.value);
+    recordEdit(f, sourceTextAfterInput(f.text, $editor.value));
     if (mode === 'split'){
       renderPreview();
       syncSplitScroll($editor);
@@ -5299,8 +5823,58 @@ saludar("Ana");</code></pre>
     updateBlockFormat();
   }
 
+  function applyVisualMarkdown(e){
+    if (e.isComposing || e.inputType !== 'insertText') return;
+    const selection = window.getSelection();
+    const node = selection.focusNode;
+    if (!selection.isCollapsed || node?.nodeType !== Node.TEXT_NODE || selection.focusOffset !== node.length) return;
+    const parent = node.parentElement;
+    if (parent.closest('pre,code,a,strong,em,s,del')) return;
+    const block = parent.closest('p,div,h1,h2,h3,h4,h5,h6,li,td,th');
+    if ((block === $wysiwyg || /^(P|DIV)$/.test(block?.tagName)) &&
+        (block === $wysiwyg ? node === $wysiwyg.lastChild : block.textContent === node.data)){
+      const prefix = /^([ \t\u00a0]*)(#{1,6}|[-+*]|\d+\.|>)[ \u00a0]$/.exec(node.data);
+      const gluedBullet = /^([ \t\u00a0]*)-([^\s-])$/.exec(node.data);
+      if (prefix || gluedBullet){
+        const marker = prefix?.[2] ?? '-';
+        const indent = (prefix || gluedBullet)[1].replace(/\t/g, '  ').length;
+        const previousList = (block === $wysiwyg ? node.previousSibling : block.previousElementSibling);
+        selection.setBaseAndExtent(node, 0, node, gluedBullet ? node.length - 1 : node.length);
+        selection.deleteFromDocument();
+        if (/^[-+*]$/.test(marker) || /\d+\./.test(marker)){
+          document.execCommand(marker.endsWith('.') ? 'insertOrderedList' : 'insertUnorderedList');
+          const item = wysiwygNode(selection.focusNode)?.closest('li');
+          if (indent && item && /^(UL|OL)$/.test(previousList?.nodeName) && item.parentElement !== previousList){
+            const parentItem = previousList.lastElementChild;
+            if (parentItem){
+              let nested = parentItem.lastElementChild;
+              if (nested?.tagName !== item.parentElement.tagName){
+                nested = document.createElement(item.parentElement.tagName);
+                parentItem.append(nested);
+              }
+              const oldList = item.parentElement;
+              nested.append(item);
+              if (!oldList.children.length) oldList.remove();
+              selection.collapse(item, 0);
+            }
+          }
+          if (gluedBullet && item) selection.collapse(item, item.childNodes.length);
+        } else document.execCommand('formatBlock', false, marker === '>' ? 'blockquote' : 'h' + marker.length);
+        return;
+      }
+    }
+    if (!/[*_~)\x60\]]/.test(e.data || '') || !/[*_~\x60\[]/.test(node.data)) return;
+    const preview = document.createElement('template');
+    preview.innerHTML = DOMPurify.sanitize(marked.parseInline(node.data));
+    if (!preview.content.querySelector('strong,em,del,code,a,img')) return;
+    const tail = document.createTextNode('');
+    node.replaceWith(preview.content, tail);
+    selection.collapse(tail, 0);
+  }
+
   $wysiwyg.addEventListener('input', e => {
     if (e.target.matches('input[type="checkbox"]')) e.target.toggleAttribute('checked', e.target.checked);
+    else applyVisualMarkdown(e);
     syncFromWysiwyg(e);
   });
   $wysiwyg.addEventListener('keyup', () => { saveRichSelection(); updateBlockFormat(); });
@@ -5326,12 +5900,58 @@ saludar("Ana");</code></pre>
   $richToolbar.addEventListener('mousedown', e => {
     if (e.target.closest('button')) e.preventDefault();
   });
+  const $spellcheckBtn = document.getElementById('spellcheckBtn');
+  function updateSpellcheck(){
+    const enabled = panes.spellcheck !== false;
+    $editor.spellcheck = $wysiwyg.spellcheck = enabled;
+    $spellcheckBtn.setAttribute('aria-pressed', String(enabled));
+  }
+  $spellcheckBtn.addEventListener('click', () => {
+    panes.spellcheck = panes.spellcheck === false;
+    writePanes(panes);
+    updateSpellcheck();
+  });
+
+  function changeIndent(level){
+    if (navigationSurface() !== $editor){
+      restoreRichSelection();
+      const format = activeVisualBlockFormat();
+      if (/^h[1-6]$/.test(format)){
+        setRichBlock('h' + Math.min(6, Math.max(1, Number(format[1]) + level)));
+      } else {
+        document.execCommand(level > 0 ? 'indent' : 'outdent');
+        syncFromWysiwyg();
+      }
+      return;
+    }
+    const { value, selectionStart, selectionEnd } = $editor;
+    const start = value.slice(0, selectionStart).lastIndexOf('\n') + 1;
+    const next = value.indexOf('\n', Math.max(selectionStart, selectionEnd - 1));
+    const end = next < 0 ? value.length : next;
+    const changed = value.slice(start, end).split('\n').map(line => {
+      const heading = /^( {0,3})(#{1,6})(?=[ \t]|$)/.exec(line);
+      if (heading){
+        const hashes = '#'.repeat(Math.min(6, Math.max(1, heading[2].length + level)));
+        return heading[1] + hashes + line.slice(heading[0].length);
+      }
+      return level > 0 ? '  ' + line : line.replace(/^(?: {1,2}|\t)/, '');
+    }).join('\n');
+    $editor.setRangeText(changed, start, end, 'select');
+    $editor.focus();
+    syncSource();
+  }
+
   $richToolbar.addEventListener('click', e => {
+    const indent = e.target.closest('[data-indent]');
+    if (indent){ changeIndent(Number(indent.dataset.indent)); return; }
     const history = e.target.closest('[data-history]');
     if (history){ changeHistory(history.dataset.history); return; }
     const block = e.target.closest('[data-block-format]');
     if (block){
-      if (navigationSurface() === $editor) setSourceBlock(block.dataset.blockFormat);
+      const source = navigationSurface() === $editor;
+      const format = source ? activeSourceBlockFormat() : activeVisualBlockFormat();
+      if (block.dataset.blockFormat === 'h1' && /^h[1-6]$/.test(format)) return;
+      if (source) setSourceBlock(block.dataset.blockFormat);
       else setRichBlock(block.dataset.blockFormat);
       return;
     }
@@ -5536,12 +6156,16 @@ saludar("Ana");</code></pre>
       }
       return;
     }
-    const mime = ACCEPTED_EXT.test(f.name) ? 'text/markdown' : 'text/plain';
-    const blob = new Blob([textToDownload], { type: mime });
+    downloadFile(f.name, textToDownload);
+  }
+
+  function downloadFile(name, text){
+    const mime = ACCEPTED_EXT.test(name) ? 'text/markdown' : 'text/plain';
+    const blob = new Blob([text], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = /\.[^./\\]+$/.test(f.name) ? f.name : (f.name + '.md');
+    a.download = /\.[^./\\]+$/.test(name) ? name : (name + '.md');
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
@@ -5804,7 +6428,7 @@ saludar("Ana");</code></pre>
   });
 
   window.addEventListener('beforeunload', e => {
-    if (!desktop && (cloudBusy || files.some(f => f.saving || f.closing || hasUnbackedChanges(f)))){
+    if (!desktop && (cloudBusy || files.some(f => f.saving || f.closing || f.cloudWriting || hasUnbackedChanges(f)))){
       e.preventDefault();
       e.returnValue = true;
     }
@@ -5931,7 +6555,6 @@ saludar("Ana");</code></pre>
       }
       if (!cur() && recovered.length){
         activate(recovered[0].id);
-        setMode('split');
       } else if (recovered.length) {
         renderSidebar();
         updateToolbar();
@@ -5949,9 +6572,11 @@ saludar("Ana");</code></pre>
   }
 
   const startupFilesMeta = readFilesMeta();
+  let restoringFiles = true;
   function rememberBrowserFiles(){
-    const meta = files.filter(f => !f.cloudOnly).map(f => ({
-      name: f.name, folder: f.handle?.folder || '', draftId: f.draftId, cloud: f.cloud,
+    if (restoringFiles) return;
+    const meta = files.map(f => ({
+      name: f.name, folder: f.handle?.folder || '', draftId: f.draftId, cloud: f.cloud, cloudOnly: f.cloudOnly,
       encrypted: !!f.encrypted, encryptionAlias: f.encryptionAlias || null,
     }));
     try {
@@ -6010,6 +6635,7 @@ saludar("Ana");</code></pre>
     try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch(_){}
   };
   const panes = readPanes();
+  updateSpellcheck();
   if (Array.isArray(panes.collapsedFileGroups)){
     for (const group of panes.collapsedFileGroups){
       if (typeof group === 'string') collapsedFileGroups.add(group);
@@ -6220,10 +6846,11 @@ saludar("Ana");</code></pre>
   $content.innerHTML = welcomeHTML;
   renderSidebar(); updateToolbar();
 
+  let restoreLocalFiles;
   if (desktop){
     let closing = false;
     window.runtime.EventsOn('editor:close', async () => {
-      if (closing || cloudBusy || files.some(f => f.saving || f.closing)) return;
+      if (closing || cloudBusy || files.some(f => f.saving || f.closing || f.cloudWriting)) return;
       closing = true;
       try {
         await Promise.all(files.map(f => f.draftWrite));
@@ -6235,7 +6862,7 @@ saludar("Ana");</code></pre>
     });
     window.runtime.OnFileDrop(() => {}, false);
     window.runtime.EventsOn('editor:drop', async result => {
-      if (await openDesktopFiles(result) && mode === 'view') setMode('split');
+      await openDesktopFiles(result);
     });
     // Keep navigation inside the editor limited to document anchors.
     const openLink = e => {
@@ -6247,11 +6874,22 @@ saludar("Ana");</code></pre>
     };
     $content.addEventListener('click', openLink, true);
     $content.addEventListener('auxclick', openLink, true);
-    desktop.StartupFiles().then(async result => {
-      if (await openDesktopFiles(result, startupFilesMeta)) setMode('split');
+    restoreLocalFiles = desktop.StartupFiles().then(async result => {
+      await openDesktopFiles(result, startupFilesMeta);
     }).catch(e => notify(`No se pudieron abrir los archivos (${e.message || e}).`));
-  } else if (hasFSA && window.indexedDB) restoreBrowserFiles();
-  restoreDrafts();
+  } else if (hasFSA && window.indexedDB) restoreLocalFiles = restoreBrowserFiles();
+  Promise.all([restoreLocalFiles, restoreDrafts()]).then(() => {
+    for (const meta of startupFilesMeta){
+      if (!validCloudLink(meta.cloud) || typeof meta.name !== 'string' ||
+          files.some(f => f.cloud?.id === meta.cloud.id)) continue;
+      const f = addFile({ name: meta.name, text: '', encrypted: true, encryptionAlias: meta.cloud.alias,
+        cloud: meta.cloud, cloudOnly: true });
+      f.cloudLocked = true;
+    }
+    restoringFiles = false;
+    renderSidebar();
+    updateToolbar();
+  });
 
   // URL loader: ?fetch=<url>&name=<display name> (repeatable) — lets other local
   // tools (e.g. Project City, http://127.0.0.1:8129/) open file contents directly.
